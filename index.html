@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#222a36">
+<title>Kho ảnh &amp; video</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%235b9cf5%27/%3E%3Ctext x=%2750%27 y=%2772%27 font-size=%2762%27 text-anchor=%27middle%27%3E%F0%9F%96%BC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="login">
+  <div class="login-card">
+    <div class="logo big">🖼</div>
+    <h1>Kho ảnh &amp; video</h1>
+    <p>Lưu và xem ảnh, video ngay trên Google Drive của bạn.</p>
+    <button id="signin" class="primary">Đăng nhập Google</button>
+    <p id="loginstatus" class="small"></p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <aside id="side">
+    <div class="brand"><div class="logo">🖼</div><span>Kho ảnh</span></div>
+    <label class="btn grad upl" for="file">＋ Tải lên</label>
+    <nav id="filters" aria-label="Loại tệp">
+      <button data-f="all" class="on">🗂 Tất cả <b id="cAll"></b></button>
+      <button data-f="image">🖼 Ảnh <b id="cImg"></b></button>
+      <button data-f="video">🎬 Video <b id="cVid"></b></button>
+    </nav>
+    <div class="lab">Album</div>
+    <div id="albums"></div>
+    <button id="newalbum" class="plus">＋ Album mới</button>
+    <div id="quota" class="store" hidden>
+      <div class="qtitle">Dung lượng Google</div>
+      <div class="qbar"><div id="qfill"></div></div>
+      <div id="qtext"></div>
+      <div class="small" id="qfolder"></div>
+    </div>
+    <div class="acct"><span id="who"></span><button id="logout">Đăng xuất</button></div>
+  </aside>
+  <div id="scrim"></div>
+
+  <div id="content">
+    <div id="topbar">
+      <button id="menu" aria-label="Mở menu">☰</button>
+      <input id="search" type="search" placeholder="Tìm theo tên…" aria-label="Tìm theo tên">
+      <select id="sort" aria-label="Sắp xếp">
+        <option value="createdTime desc">Mới nhất</option>
+        <option value="createdTime">Cũ nhất</option>
+        <option value="name">Tên A-Z</option>
+        <option value="quotaBytesUsed desc">Lớn nhất</option>
+      </select>
+      <button id="refresh" title="Làm mới" aria-label="Làm mới">⟳</button>
+      <button id="selmode">Chọn</button>
+    </div>
+    <nav id="chips" aria-label="Loại tệp">
+      <button data-f="all" class="on">Tất cả</button>
+      <button data-f="image">Ảnh</button>
+      <button data-f="video">Video</button>
+    </nav>
+    <main>
+      <div id="crumbrow">
+        <div id="crumbs"></div>
+        <span id="albumact" hidden>
+          <button id="renalbum">Đổi tên album</button>
+          <button id="delalbum" class="danger">Xoá album</button>
+        </span>
+      </div>
+      <ul id="uploads"></ul>
+      <p id="status" role="status"></p>
+      <div id="grid"></div>
+      <div class="center"><button id="more" hidden>Tải thêm</button></div>
+    </main>
+  </div>
+
+  <div class="fabs">
+    <label class="btn fab cam" id="camBtn" for="cam" hidden title="Chụp / quay">📷</label>
+    <label class="btn fab grad" for="file" title="Thêm ảnh / video">＋</label>
+  </div>
+</div>
+<input id="file" type="file" accept="image/*,video/*" multiple hidden>
+<input id="cam" type="file" accept="image/*,video/*" capture hidden>
+
+<div id="selbar" hidden>
+  <span id="selcount"></span>
+  <button id="selall">Chọn tất cả</button>
+  <button id="seldl">Tải về</button>
+  <button id="selmove">Chuyển album</button>
+  <button id="seldel" class="danger">Xoá</button>
+  <button id="selcancel">Xong</button>
+</div>
+<div id="drop" hidden>Thả ảnh / video vào đây để tải lên</div>
+
+<dialog id="viewer">
+  <div class="bar">
+    <span id="vname"></span>
+    <div class="vbtns">
+      <button id="slide">▶ Trình chiếu</button>
+      <button id="fs" title="Toàn màn hình">⛶</button>
+      <button id="vmove">Chuyển album</button>
+      <button id="rename">Đổi tên</button>
+      <a id="download" class="btn">Tải về</a>
+      <button id="delete" class="danger">Xoá</button>
+    </div>
+    <button id="close" aria-label="Đóng">✕</button>
+  </div>
+  <div id="stage">
+    <button id="prev" class="nav" aria-label="Trước">‹</button>
+    <div id="vbody"></div>
+    <button id="next" class="nav" aria-label="Sau">›</button>
+  </div>
+  <div class="center small" id="vinfo"></div>
+</dialog>
+
+<dialog id="picker">
+  <h3>Chuyển vào album</h3>
+  <div id="plist"></div>
+  <button id="pcancel">Huỷ</button>
+</dialog>
+
+<dialog id="modal">
+  <form id="mform" method="dialog">
+    <h3 id="mtitle"></h3>
+    <p id="mmsg"></p>
+    <input id="minput" type="text" autocomplete="off" maxlength="200" hidden>
+    <div class="mbtns">
+      <button type="button" id="mcancel">Huỷ</button>
+      <button id="mok" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+<div id="toasts" popover="manual" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="app.js"></script>
+</body>
+</html>

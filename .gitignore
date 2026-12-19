@@ -1,0 +1,7 @@
+# Không đưa lên GitHub
+client_secret*.json
+*.pem
+.env
+node_modules/
+.DS_Store
+Thumbs.db
